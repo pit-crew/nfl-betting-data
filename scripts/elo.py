@@ -59,6 +59,18 @@ def records(games):
     return {team: f"{w}-{l}" + (f"-{t}" if t else "") for team, (w, l, t) in tally.items()}
 
 
+def ats(games):
+    """Return {team_id: 'W-L' or 'W-L-P'} against the spread for the latest season in games."""
+    g = games[games["season"] == games["season"].max()].dropna(subset=["score_home", "score_away", "spread_home"])
+    tally = {}
+    for r in g.itertuples():
+        cover = r.score_home - r.score_away + r.spread_home
+        for team, m in ((r.home, cover), (r.away, -cover)):
+            t = tally.setdefault(team, [0, 0, 0])
+            t[0 if m > 0 else 1 if m < 0 else 2] += 1
+    return {team: f"{w}-{l}" + (f"-{p}" if p else "") for team, (w, l, p) in tally.items()}
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=pd.Timestamp.today().strftime("%Y-%m-%d"),
@@ -76,6 +88,7 @@ if __name__ == "__main__":
         "season": h["schedule_season"], "week": h["schedule_week"],
         "home": h["team_home"].map(ids), "away": h["team_away"].map(ids),
         "score_home": h["score_home"], "score_away": h["score_away"],
+        "spread_home": h["spread_home"] if "spread_home" in h else float("nan"),
     }).sort_values("date", kind="stable")
     ratings, res = run(games)
 
@@ -100,10 +113,13 @@ if __name__ == "__main__":
     s["home_record"] = s["home"].map(rec).fillna("0-0")
     s["away_record"] = s["away"].map(rec).fillna("0-0")
     s["record"] = s["home_record"].where(home_fav, s["away_record"])
+    a = ats(games)
+    s["home_ats"] = s["home"].map(a).fillna("0-0")
+    s["away_ats"] = s["away"].map(a).fillna("0-0")
     s = s.sort_values("prob", ascending=False, kind="stable")
 
     if args.csv:
-        out = s[["record", "home_record", "away_record", "date", "home_team", "away_team", "favourite", "prob", "spread"]].round({"spread": 1})
+        out = s[["record", "home_record", "away_record", "home_ats", "away_ats", "date", "home_team", "away_team", "favourite", "prob", "spread"]].round({"spread": 1})
         out["prob"] = out["prob"].fillna(0.0).map("{:.4f}".format)
         out.to_csv(sys.stdout, index=False, date_format="%Y-%m-%d")
         sys.exit()
