@@ -14595,3 +14595,6 @@ schedule_date,schedule_season,schedule_week,schedule_playoff,team_home,score_hom
 12/20/2026,2026,15,FALSE,Minnesota Vikings,24,27,Detroit Lions,-3.5
 12/21/2026,2026,15,FALSE,Kansas City Chiefs,20,23,New England Patriots,-11.5
 12/24/2026,2026,16,FALSE,Philadelphia Eagles,13,17,Houston Texans,6.5
+12/25/2026,2026,16,FALSE,Chicago Bears,21,19,Green Bay Packers,-3.5
+12/25/2026,2026,16,FALSE,Denver Broncos,20,24,Buffalo Bills,3
+12/25/2026,2026,16,FALSE,Seattle Seahawks,20,13,Los Angeles Rams,-3.5
